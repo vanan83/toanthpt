@@ -6,8 +6,8 @@ import { render as drawFig } from './svg.js';
 import { ls, call, SERVER_ON } from './api.js';
 
 // Phiên bản = ngày cập nhật (năm.tháng.ngày). Mỗi lần sửa app: đổi dòng này và tăng CACHE trong sw.js.
-const VERSION = '2026.11.29-2';
-const VERSION_NOTE = 'thêm In đề kiểm tra: trắc nghiệm + tự luận theo tỉ lệ, trang đáp án riêng, in/lưu PDF'; // chỉ ghi chú trong code, không hiện ra màn hình
+const VERSION = '2026.11.29-3';
+const VERSION_NOTE = 'In đề: góc trái ghi cố định Lớp toán Thầy An / Cô Anh + 2 số điện thoại'; // chỉ ghi chú trong code, không hiện ra màn hình
 const ADMIN = 'Quản trị';
 const LV = ['', 'Dễ', 'Vừa', 'Khó'];
 const $ = (s, el = document) => el.querySelector(s);
@@ -683,7 +683,7 @@ function paperHTML(P) {
   const fig = (q) => (q.fig ? `<div class="pfig">${drawFig(q.fig)}</div>` : '');
   const lines = (n) => (o.lines ? `<div class="plines">${'<div></div>'.repeat(n)}</div>` : '');
   const stemTL = (q) => rich(q.q.replace(/\s+(là|bằng)$/, ' $1 bao nhiêu?'));
-  let h = `<div class="ph"><div><b>${esc(o.school || ' ')}</b><div class="pmuted">Mã đề: <b>${code}</b></div></div>
+  let h = `<div class="ph"><div><b>Lớp toán Thầy An / Cô Anh</b><div class="pmuted">ĐT: 0848.355.888 – 0917.800.365</div><div class="pmuted">Mã đề: <b>${code}</b></div></div>
     <div class="ph-r"><b>${esc(o.title || 'ĐỀ KIỂM TRA')}</b><div>Môn: Toán ${g}${both ? ` · ${o.ratio}% trắc nghiệm – ${100 - o.ratio}% tự luận` : ''}</div>
     <div class="pmuted">Thời gian làm bài: ${o.time} phút (không kể thời gian phát đề)</div></div></div>
     <div class="pname">Họ và tên: <span></span> Lớp: <span class="sm"></span> Điểm: <span class="sm"></span></div>`;
@@ -737,7 +737,6 @@ function printPage() {
       <label>Số câu trắc nghiệm<input id="prTN" type="number" min="0" max="60" value="${o.nTN}"></label>
       <label>Số bài tự luận (mỗi bài 2 ý a, b)<input id="prTL" type="number" min="0" max="10" value="${o.nTL}"></label>
       <label>Tên đề<input id="prTitle" value="${esc(o.title)}" placeholder="vd: ĐỀ KIỂM TRA GIỮA HỌC KÌ I"></label>
-      <label>Đơn vị / trường (dòng góc trái)<input id="prSchool" value="${esc(o.school)}" placeholder="vd: LỚP TOÁN THẦY AN"></label>
     </div>
     <div class="chips"><b class="rv-lb">Mức độ:</b>${PR_MIX.map(([v, t, , d]) => `<button class="chip${o.mix === v ? ' on' : ''}" data-mix="${v}" title="${d}">${t}</button>`).join('')}</div>
     <label class="check"><input type="checkbox" id="prKey" ${o.key ? 'checked' : ''}> Kèm trang đáp án và hướng dẫn chấm (trang riêng ở cuối)</label>
@@ -757,8 +756,8 @@ function printPage() {
   $$('[data-mix]').forEach((b) => (b.onclick = () => { o.mix = b.dataset.mix; save(); $$('[data-mix]').forEach((x) => x.classList.toggle('on', x === b)); }));
   $('#prRatio').onchange = (e) => { const r = PR_RATIO.find((x) => x[0] === +e.target.value); o.ratio = r[0]; o.nTN = r[2]; o.nTL = r[3]; $('#prTN').value = r[2]; $('#prTL').value = r[3]; save(); };
   const num = (id, lo, hi) => Math.max(lo, Math.min(hi, Math.round(+$(id).value || 0)));
-  const read = () => { o.nTN = num('#prTN', 0, 60); o.nTL = num('#prTL', 0, 10); o.time = +$('#prTime').value; o.title = $('#prTitle').value.trim(); o.school = $('#prSchool').value.trim(); o.key = $('#prKey').checked; o.lines = $('#prLines').checked; save(); };
-  ['#prTN', '#prTL', '#prTime', '#prTitle', '#prSchool', '#prKey', '#prLines'].forEach((id) => ($(id).onchange = read));
+  const read = () => { o.nTN = num('#prTN', 0, 60); o.nTL = num('#prTL', 0, 10); o.time = +$('#prTime').value; o.title = $('#prTitle').value.trim(); o.key = $('#prKey').checked; o.lines = $('#prLines').checked; save(); };
+  ['#prTN', '#prTL', '#prTime', '#prTitle', '#prKey', '#prLines'].forEach((id) => ($(id).onchange = read));
   const make1 = () => {
     read();
     try { PAPER = buildPaper({ ...o, codes: o.codes.filter((c) => c.startsWith(o.grade + '-')) }); } catch (e) { toast(e.message, true); return; }
