@@ -1,0 +1,16 @@
+{
+  "name": "Luyện Toán THPT",
+  "short_name": "Toán THPT",
+  "description": "Luyện Toán lớp 10–12 theo SGK Kết nối tri thức: câu hỏi tự sinh, có hình vẽ và lời giải.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#edf5fc",
+  "theme_color": "#4a148c",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
