@@ -6,8 +6,8 @@ import { render as drawFig } from './svg.js';
 import { ls, call, SERVER_ON } from './api.js';
 
 // Phiên bản = ngày cập nhật (năm.tháng.ngày). Mỗi lần sửa app: đổi dòng này và tăng CACHE trong sw.js.
-const VERSION = '2026.11.29-3';
-const VERSION_NOTE = 'In đề: góc trái ghi cố định Lớp toán Thầy An / Cô Anh + 2 số điện thoại'; // chỉ ghi chú trong code, không hiện ra màn hình
+const VERSION = '2026.11.30';
+const VERSION_NOTE = 'In đề: chỉ chọn câu có đáp số làm tự luận, câu hỏi "là gì?/bao nhiêu?" cho tự nhiên'; // chỉ ghi chú trong code, không hiện ra màn hình
 const ADMIN = 'Quản trị';
 const LV = ['', 'Dễ', 'Vừa', 'Khó'];
 const $ = (s, el = document) => el.querySelector(s);
@@ -648,7 +648,9 @@ const PR_RATIO = [[100, '100% trắc nghiệm', 40, 0], [70, '70% trắc nghiệ
 const PR_MIX = [['co-ban', 'Cơ bản', [0.6, 0.3, 0.1], 'Nhiều câu dễ'], ['can-bang', 'Cân bằng', [0.4, 0.4, 0.2], 'Dễ – vừa – khó'], ['nang-cao', 'Nâng cao', [0.2, 0.4, 0.4], 'Nhiều câu khó']];
 let PAPER = null; // đề vừa tạo: { o, tn, tl, code }
 const prOpt = () => ({ grade: 10, codes: [], ratio: 60, nTN: 24, nTL: 4, mix: 'can-bang', title: 'ĐỀ KIỂM TRA', school: '', time: 90, key: true, lines: true, ...ls.get('inde', {}) });
-const tlOK = (q) => !/nào/.test(q.q); // câu hỏi kiểu "chọn ý nào" không dùng làm tự luận được
+// chỉ dùng làm tự luận câu có đáp án là số / biểu thức (có chữ số), không phải câu khái niệm hay "chọn ý nào"
+const ansText = (q) => plain(q.opts[q.ans]);
+const tlOK = (q) => !/nào|hình gì|là gì/.test(q.q) && /\d/.test(ansText(q));
 const pts = (v) => dc(Math.round(v * 100) / 100, 2);
 function dc(x, d) { return String(+(+x).toFixed(d)).replace('.', ','); }
 
@@ -682,7 +684,7 @@ function paperHTML(P) {
   const cols = (q) => { const L = Math.max(...q.opts.map((x) => plain(x).length)); return L <= 14 ? 4 : L <= 34 ? 2 : 1; };
   const fig = (q) => (q.fig ? `<div class="pfig">${drawFig(q.fig)}</div>` : '');
   const lines = (n) => (o.lines ? `<div class="plines">${'<div></div>'.repeat(n)}</div>` : '');
-  const stemTL = (q) => rich(q.q.replace(/\s+(là|bằng)$/, ' $1 bao nhiêu?'));
+  const stemTL = (q) => rich(q.q.replace(/\s+(là|bằng)$/, (m, w) => (/^[-−]?\d/.test(ansText(q)) ? ` ${w} bao nhiêu?` : w === 'là' ? ' là gì?' : ' bằng bao nhiêu?')));
   let h = `<div class="ph"><div><b>Lớp toán Thầy An / Cô Anh</b><div class="pmuted">ĐT: 0848.355.888 – 0917.800.365</div><div class="pmuted">Mã đề: <b>${code}</b></div></div>
     <div class="ph-r"><b>${esc(o.title || 'ĐỀ KIỂM TRA')}</b><div>Môn: Toán ${g}${both ? ` · ${o.ratio}% trắc nghiệm – ${100 - o.ratio}% tự luận` : ''}</div>
     <div class="pmuted">Thời gian làm bài: ${o.time} phút (không kể thời gian phát đề)</div></div></div>
